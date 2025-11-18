@@ -45,6 +45,15 @@ static void* Array_pop(Array* self) {
 	if (self->count==0) return NULL;
 	return self->items[--self->count];
 }
+static void Array_remove(Array* self, void* item) {
+	if (self->count==0 || item == NULL)
+		return;
+	int i = 0;
+	while (self->items[i] != item) i++;
+	for (int j = i; j < self->count-1; j++)
+		self->items[j] = self->items[j+1];
+	self->count--;
+}
 static void Array_reverse(Array* self) {
 	int end = self->count-1;
 	int mid = self->count/2;
@@ -1718,7 +1727,9 @@ int main (int argc, char *argv[]) {
 						SDL_Rect preview_rect = {ox, oy, hw, hh};
 						SDL_Rect scaled_rect = GFX_scaled_rect(preview_rect, image_rect);
 						SDL_FillRect(screen, NULL, 0);
-						SDL_BlitScaled(raw_preview, NULL, screen, &scaled_rect);
+						// SDL 1.2 compatible scaling
+						SDL_Rect src_rect = {0, 0, raw_preview->w, raw_preview->h};
+						SDL_SoftStretch(raw_preview, &src_rect, screen, &scaled_rect);
 						SDL_FreeSurface(raw_preview);
 						SDL_FreeSurface(bmp);
 					}
